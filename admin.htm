@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,96 +6,126 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Muslim Mindset Admin</title>
 <style>
-body{font-family:Arial;background:#f7fbf8;color:#051f20;padding:20px}
-.box{max-width:650px;margin:25px auto;background:white;padding:22px;border-radius:15px}
+body{font-family:Arial;background:#daf1de;color:#051f20;padding:20px}
+.box{max-width:600px;margin:25px auto;background:white;padding:22px;border-radius:15px}
 input,textarea{width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
 textarea{min-height:100px}
 button{background:#235347;color:white;padding:13px 20px;border:0;border-radius:8px}
-h1,h2{color:#235347}
 .hidden{display:none}
 </style>
 </head>
 <body>
 <div class="box" id="login">
-<h1>Muslim Mindset Admin</h1>
-<p>Enter your admin password.</p>
-<input id="password" type="password" placeholder="Admin password">
-<button onclick="enter()">Sign in</button>
-<p id="error"></p>
+<h2>Muslim Mindset Admin</h2>
+<p>Sign in with your Firebase admin account.</p>
+<input id="email" type="email" placeholder="Admin email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Sign in</button>
+<p id="loginStatus"></p>
 </div>
 
 <div class="box hidden" id="dashboard">
-<h1>Admin Dashboard</h1>
-
-<h2>Daily Quote</h2>
-<textarea id="dailyQuote" placeholder="Write your daily quote"></textarea>
-
-<h2>WhatsApp Channel Link</h2>
+<h2>Admin Dashboard</h2>
+<label>Daily Quote</label>
+<textarea id="dailyQuote"></textarea>
+<label>WhatsApp Channel Link</label>
 <input id="channelLink" type="url">
-
-<h2>Website Details</h2>
-<input id="headline" placeholder="Headline">
-<textarea id="intro" placeholder="Introduction"></textarea>
-<input id="tagline" placeholder="Tagline">
-
-<h2>Donation Details</h2>
-<input id="wallet" placeholder="Bank or wallet">
-<input id="accountName" placeholder="Account name">
-<input id="accountNumber" placeholder="Account number">
-
-<button onclick="saveSettings()">Save All Changes</button>
+<label>Website Headline</label>
+<input id="headline">
+<label>Introduction</label>
+<textarea id="intro"></textarea>
+<label>Wallet</label>
+<input id="wallet">
+<label>Account Name</label>
+<input id="accountName">
+<label>Account Number</label>
+<input id="accountNumber">
+<button id="saveBtn">Save Changes</button>
 <p id="status"></p>
-<button onclick="logout()">Log out</button>
+<button id="logoutBtn">Log out</button>
 </div>
 
-<script>
-const PASS='mm_admin_password_v1';
-const KEY='mm_support_settings_v1';
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+ getFirestore, doc, getDoc, setDoc
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import {
+ getAuth, signInWithEmailAndPassword, signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
-const defaults={
-dailyQuote:'',
-channelLink:'https://whatsapp.com/channel/0029VamHOVdBPzjRWTlGmU0E',
-headline:'Help us keep sharing reminders that matter.',
-intro:'Muslim Mindset is a platform for faith, reflection, knowledge and inspiration.',
-tagline:'Reflect • Learn • Grow in Deen',
-wallet:'OPay',
-accountName:'MUSA MURTALA BALA',
-accountNumber:'6462345455'
+const firebaseConfig = {
+ apiKey: "AIzaSyAWXEZE0aqk4JIPplOaL7Bd4-pIq8qfm7s",
+ authDomain: "muslim-mindset-d637f.firebaseapp.com",
+ databaseURL: "https://muslim-mindset-d637f-default-rtdb.firebaseio.com",
+ projectId: "muslim-mindset-d637f",
+ storageBucket: "muslim-mindset-d637f.firebasestorage.app",
+ messagingSenderId: "417976084695",
+ appId: "1:417976084695:web:4f88666917c4feba542892",
+ measurementId: "G-00K71RJFCJ"
 };
 
-function enter(){
-const saved=localStorage.getItem(PASS);
-const entered=document.getElementById('password').value;
-if(saved && entered===saved){
-document.getElementById('login').classList.add('hidden');
-document.getElementById('dashboard').classList.remove('hidden');
-loadSettings();
-}else{
-document.getElementById('error').textContent='Incorrect password. Use the password you created earlier.';
-}
-}
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+const settingsRef = doc(db, "siteSettings", "main");
 
-function loadSettings(){
-let s={...defaults};
-try{s={...s,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
-Object.keys(defaults).forEach(k=>{
-document.getElementById(k).value=s[k]||'';
+const fields = [
+ "dailyQuote","channelLink","headline","intro",
+ "wallet","accountName","accountNumber"
+];
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+ const message = document.getElementById("loginStatus");
+ message.textContent = "Signing in...";
+ try {
+  await signInWithEmailAndPassword(auth, email, password);
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  await loadSettings();
+ } catch(error) {
+  message.textContent = "Sign-in failed: " + error.message;
+ }
 });
+
+async function loadSettings() {
+ try {
+  const snap = await getDoc(settingsRef);
+  if (snap.exists()) {
+   const data = snap.data();
+   fields.forEach(key => {
+    document.getElementById(key).value = data[key] || "";
+   });
+  }
+ } catch(error) {
+  document.getElementById("status").textContent = error.message;
+ }
 }
 
-function saveSettings(){
-let s={};
-Object.keys(defaults).forEach(k=>{
-s[k]=document.getElementById(k).value.trim();
+document.getElementById("saveBtn").addEventListener("click", async () => {
+ const status = document.getElementById("status");
+ const data = {};
+ fields.forEach(key => {
+  data[key] = document.getElementById(key).value.trim();
+ });
+ status.textContent = "Saving...";
+ try {
+  await setDoc(settingsRef, data, {merge:true});
+  status.textContent = "Changes saved successfully!";
+ } catch(error) {
+  status.textContent = "Save failed: " + error.message;
+ }
 });
-localStorage.setItem(KEY,JSON.stringify(s));
-document.getElementById('status').textContent='Changes saved on this browser.';
-}
 
-function logout(){
-document.getElementById('dashboard').classList.add('hidden');
-document.getElementById('login').classList.remove('hidden');
-}
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+ await signOut(auth);
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("password").value = "";
+});
 </script>
-</body>
+</bod
+y>
 </html>
