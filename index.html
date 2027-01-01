@@ -1,72 +1,209 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#235347">
-  <title>Support Muslim Mindset</title>
-  <style>
-    :root{--green:#235347;--deep:#051f20;--mint:#daf1de;--paper:#fbfdfb;--muted:#5c7067}
-    *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--deep);font-family:Arial,Helvetica,sans-serif;line-height:1.6}
-    header{background:var(--deep);color:white;padding:18px 7%;display:flex;align-items:center;justify-content:space-between;gap:16px}
-    .brand{font-weight:800;letter-spacing:.5px;font-size:1.1rem}.brand span{color:var(--mint)} nav a{color:#e8f5eb;text-decoration:none;margin-left:18px;font-size:.92rem}
-    .hero{padding:76px 7% 64px;background:linear-gradient(135deg,var(--mint),#f6fbf7);text-align:center}
-    .eyebrow{color:var(--green);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:.75rem}
-    h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.1;margin:12px auto;max-width:800px;color:var(--deep)}
-    .hero p{max-width:650px;margin:18px auto;color:#3f5a4e;font-size:1.08rem}
-    .btn{display:inline-block;background:var(--green);color:white;text-decoration:none;padding:13px 24px;border-radius:999px;font-weight:700;margin-top:14px}
-    main{max-width:960px;margin:auto;padding:54px 7%}.section-title{text-align:center;font-size:1.8rem;margin:0 0 12px}.intro{text-align:center;color:var(--muted);max-width:680px;margin:0 auto 30px}
-    .card{background:white;border:1px solid #e0ebe3;border-radius:18px;padding:28px;box-shadow:0 12px 30px rgba(5,31,32,.06);max-width:620px;margin:0 auto}
-    .details{display:grid;grid-template-columns:1fr auto;gap:12px;padding:13px 0;border-bottom:1px solid #edf2ee}.details:last-of-type{border-bottom:0}.label{color:var(--muted);font-size:.9rem}.value{font-weight:700;text-align:right;overflow-wrap:anywhere}
-    button{border:0;background:var(--mint);color:var(--deep);font-weight:700;padding:11px 16px;border-radius:10px;cursor:pointer;margin-top:18px}
-    .note{font-size:.9rem;color:var(--muted);margin-top:18px}.why{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}.why article{background:#f0f8f1;padding:20px;border-radius:14px}.why h3{margin:0 0 6px;color:var(--green);font-size:1.05rem}.why p{margin:0;color:#4b6255;font-size:.92rem}
-    footer{text-align:center;background:var(--deep);color:#dceee0;padding:28px 7%;font-size:.9rem}footer strong{color:white}
-    @media(max-width:650px){header{align-items:flex-start;flex-direction:column}nav a{margin:0 14px 0 0}.hero{padding:58px 7%}.why{grid-template-columns:1fr}.card{padding:22px}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#051f20">
+<title>Muslim Mindset | Reflect • Learn • Grow</title>
+
+<style>
+:root {
+--green:#235347;
+--deep:#051f20;
+--mint:#daf1de;
+--paper:#f7fbf8;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:var(--paper);
+color:var(--deep);
+line-height:1.6;
+}
+header{
+background:var(--deep);
+color:white;
+padding:20px;
+text-align:center;
+font-weight:bold;
+font-size:20px;
+}
+header span{color:var(--mint)}
+.hero{
+text-align:center;
+padding:65px 20px;
+background:var(--mint);
+}
+.hero h1{font-size:35px}
+.hero p{max-width:600px;margin:auto}
+.btn{
+display:inline-block;
+background:var(--green);
+color:white;
+padding:13px 22px;
+border-radius:30px;
+text-decoration:none;
+margin-top:20px;
+font-weight:bold;
+}
+section{
+max-width:750px;
+margin:35px auto;
+padding:25px;
+text-align:center;
+}
+.card{
+background:white;
+padding:25px;
+border-radius:15px;
+border:1px solid #dce9df;
+}
+.quote{
+font-size:20px;
+font-style:italic;
+color:var(--green);
+}
+.details{
+padding:12px;
+border-bottom:1px solid #eee;
+}
+button{
+background:var(--mint);
+border:0;
+padding:12px 18px;
+border-radius:8px;
+font-weight:bold;
+}
+footer{
+background:var(--deep);
+color:white;
+text-align:center;
+padding:30px;
+}
+@media(max-width:600px){
+.hero h1{font-size:27px}
+}
+</style>
 </head>
+
 <body>
-  <header>
-    <div class="brand">MUSLIM <span>MINDSET</span></div>
-    <nav><a href="#about">About</a><a href="#support">Support us</a></nav>
-  </header>
-  <section class="hero">
-    <div class="eyebrow">Reflect • Learn • Grow in Deen</div>
-    <h1 id="headline">Help us keep sharing reminders that matter.</h1>
-    <p id="intro">Muslim Mindset is a platform for faith, reflection, knowledge and inspiration. Your support helps us continue creating and sharing beneficial content with our community.</p>
-    <a class="btn" href="#support">Support Muslim Mindset</a>
-  </section>
-  <main>
-    <section id="about">
-      <h2 class="section-title">Be part of the good</h2>
-      <p class="intro">Every contribution, no matter the size, is appreciated. Thank you for helping Muslim Mindset grow and reach more people.</p>
-      <div class="why">
-        <article><h3>Share reminders</h3><p>Help us spread useful Islamic reminders and reflections.</p></article>
-        <article><h3>Grow the platform</h3><p>Support the work behind our community and content.</p></article>
-        <article><h3>Support with sincerity</h3><p>Give only what you can. Every act of support means a lot.</p></article>
-      </div>
-    </section>
-    <section id="support" style="padding-top:58px">
-      <h2 class="section-title">Support us</h2>
-      <p class="intro">You can send your contribution using the account details below.</p>
-      <div class="card">
-        <div class="details"><span class="label">Bank / Wallet</span><span class="value" id="wallet">OPay</span></div>
-        <div class="details"><span class="label">Account name</span><span class="value" id="account-name">MUSA MURTALA BALA</span></div>
-        <div class="details"><span class="label">Account number</span><span class="value" id="account">6462345455</span></div>
-        <button type="button" onclick="copyAccount()">Copy account number</button>
-        <p class="note" id="copy-note" aria-live="polite">After sending your support, keep your transaction receipt. Jazakumullahu khairan for your kindness.</p>
-      </div>
-    </section>
-  </main>
-  <footer><strong>Muslim Mindset</strong><br>Reflect • Learn • Grow in Deen<br><span>May Allah reward every sincere supporter.</span></footer>
-  <script>
-    try { const s=JSON.parse(localStorage.getItem('mm_support_settings_v1')||'null'); if(s){ document.getElementById('headline').textContent=s.headline; document.getElementById('intro').textContent=s.intro; document.getElementById('wallet').textContent=s.wallet; document.getElementById('account-name').textContent=s.accountName; document.getElementById('account').textContent=s.accountNumber; document.getElementById('tagline').textContent=s.tagline; } } catch(e) {}
-    function copyAccount(){
-      const number=document.getElementById('account').textContent;
-      const note=document.getElementById('copy-note');
-      if(navigator.clipboard && window.isSecureContext){
-        navigator.clipboard.writeText(number).then(()=>note.textContent='Account number copied. Jazakumullahu khairan!').catch(()=>note.textContent='Please copy the account number: '+number);
-      } else { note.textContent='Please copy the account number: '+number; }
-    }
-  </script>
+
+<header>
+MUSLIM <span>MINDSET</span>
+</header>
+
+<div class="hero">
+<p>REFLECT • LEARN • GROW IN DEEN</p>
+<h1 id="headline">Help us spread beneficial reminders.</h1>
+<p id="intro">
+A platform where faith meets reflection.
+Knowledge, reminders and inspiration for everyone.
+</p>
+
+<a class="btn" id="channelLink"
+href="https://whatsapp.com/channel/0029VamHOVdBPzjRWTlGmU0E"
+target="_blank" rel="noopener">
+Join Our WhatsApp Channel
+</a>
+</div>
+
+<section>
+<h2>Daily Reminder</h2>
+<div class="card">
+<p class="quote" id="dailyQuote">
+Let your heart find peace in remembering Allah.
+</p>
+</div>
+</section>
+
+<section>
+<h2>About Muslim Mindset</h2>
+<div class="card">
+<p>
+Muslim Mindset is a platform for faith, reflection,
+Islamic knowledge and inspiration.
+</p>
+<p>Reflect • Learn • Grow in Deen.</p>
+</div>
+</section>
+
+<section>
+<h2>Support Our Mission</h2>
+<div class="card">
+
+<div class="details">
+<strong>Bank / Wallet:</strong> <span id="wallet">OPay</span>
+</div>
+
+<div class="details">
+<strong>Account Name:</strong>
+<span id="accountName">MUSA MURTALA BALA</span>
+</div>
+
+<div class="details">
+<strong>Account Number:</strong>
+<span id="accountNumber">6462345455</span>
+</div>
+
+<button onclick="copyAccount()">Copy Account Number</button>
+<p id="copyMessage"></p>
+
+</div>
+</section>
+
+<footer>
+<strong>Muslim Mindset</strong>
+<p>Reflect • Learn • Grow in Deen</p>
+<p>May Allah reward every sincere supporter.</p>
+</footer>
+
+<script>
+const KEY = 'mm_support_settings_v1';
+
+const defaults = {
+dailyQuote:'Let your heart find peace in remembering Allah.',
+channelLink:'https://whatsapp.com/channel/0029VamHOVdBPzjRWTlGmU0E',
+headline:'Help us spread beneficial reminders.',
+intro:'A platform where faith meets reflection. Knowledge, reminders and inspiration for everyone.',
+wallet:'OPay',
+accountName:'MUSA MURTALA BALA',
+accountNumber:'6462345455'
+};
+
+try {
+const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+const settings = {...defaults,...saved};
+
+document.getElementById('dailyQuote').textContent =
+settings.dailyQuote || defaults.dailyQuote;
+
+document.getElementById('channelLink').href =
+settings.channelLink || defaults.channelLink;
+
+document.getElementById('headline').textContent = settings.headline;
+document.getElementById('intro').textContent = settings.intro;
+document.getElementById('wallet').textContent = settings.wallet;
+document.getElementById('accountName').textContent = settings.accountName;
+document.getElementById('accountNumber').textContent = settings.accountNumber;
+
+} catch(error) {
+console.log('Settings could not be loaded.');
+}
+
+function copyAccount(){
+const number = document.getElementById('accountNumber').textContent;
+if(navigator.clipboard && window.isSecureContext){
+navigator.clipboard.writeText(number).then(()=>{
+document.getElementById('copyMessage').textContent='Account number copied!';
+}).catch(()=>{
+document.getElementById('copyMessage').textContent='Account number: '+number;
+});
+}else{
+document.getElementById('copyMessage').textContent='Account number: '+number;
+}
+}
+</script>
+
 </body>
 </html>
