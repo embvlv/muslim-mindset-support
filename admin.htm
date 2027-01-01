@@ -251,7 +251,43 @@ $("donationTotal").textContent="Total recorded: ₦"+total.toLocaleString();
 $("donationList").textContent="Could not load records: "+e.message;
 }
 }
+async function loadSubmissions(){
+  const list = $("submissionList");
+  try {
+    const snap = await getDocs(
+      query(collection(db,"donationSubmissions"),orderBy("createdAt","desc"))
+    );
 
+    list.replaceChildren();
+
+    if(snap.empty){
+      list.textContent = "No new donation submissions yet.";
+      return;
+    }
+
+    snap.forEach(item => {
+      const d = item.data();
+      const card = document.createElement("div");
+      card.className = "record";
+
+      const details = document.createElement("p");
+      details.textContent =
+        "Name: " + d.donorName +
+        " | Amount: ₦" + Number(d.amount).toLocaleString() +
+        " | Date: " + d.date +
+        " | Note: " + (d.note || "None");
+
+      card.append(details);
+      list.append(card);
+    });
+  } catch(error) {
+    list.textContent = "Could not load submissions: " + error.message;
+  }
+}
+
+onAuthStateChanged(auth, user => {
+  if(user) loadSubmissions();
+});
 $("logoutBtn").addEventListener("click",()=>signOut(auth));
 </script>
 </body>
