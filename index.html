@@ -3,40 +3,47 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#051f20">
 <title>Muslim Mindset | Reflect • Learn • Grow</title>
 <style>
 :root{--green:#235347;--deep:#051f20;--mint:#daf1de;--paper:#f7fbf8}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:var(--paper);color:var(--deep);line-height:1.6}
-header{background:var(--deep);color:white;padding:20px;text-align:center;font-weight:bold;font-size:20px}
+header{background:var(--deep);color:white;padding:18px;text-align:center;font-weight:bold;font-size:21px}
 header span{color:var(--mint)}
-.hero{text-align:center;padding:65px 20px;background:var(--mint)}
-.hero h1{font-size:35px}
-.hero p{max-width:600px;margin:auto}
-.btn{display:inline-block;background:var(--green);color:white;padding:13px 22px;border-radius:30px;text-decoration:none;margin-top:20px;font-weight:bold}
-section{max-width:750px;margin:35px auto;padding:25px;text-align:center}
-.card{background:white;padding:25px;border-radius:15px;border:1px solid #dce9df}
-.quote{font-size:20px;font-style:italic;color:var(--green)}
-.details{padding:12px;border-bottom:1px solid #eee}
-button{background:var(--mint);border:0;padding:12px 18px;border-radius:8px;font-weight:bold}
-footer{background:var(--deep);color:white;text-align:center;padding:30px}
-@media(max-width:600px){.hero h1{font-size:27px}}
+.hero{text-align:center;padding:55px 18px;background:var(--mint)}
+.hero h1{font-size:clamp(27px,6vw,40px);line-height:1.2}
+.hero p{max-width:650px;margin:12px auto}
+.btn{display:inline-block;background:var(--green);color:white;padding:13px 20px;border-radius:28px;text-decoration:none;margin-top:16px;font-weight:bold}
+section{width:min(100% - 28px,760px);margin:28px auto;padding:12px;text-align:center}
+.card{background:white;padding:22px;border-radius:15px;border:1px solid #dce9df;overflow-wrap:anywhere}
+.quote{font-size:20px;font-style:italic;color:var(--green);min-height:55px}
+.details{padding:11px;border-bottom:1px solid #eee}
+button{background:var(--mint);color:var(--deep);border:0;padding:12px 17px;border-radius:9px;font-weight:bold;cursor:pointer}
+.counter{font-size:30px;color:var(--green);font-weight:bold}
+footer{background:var(--deep);color:white;text-align:center;padding:27px 15px;margin-top:35px}
+@media(max-width:480px){.hero{padding:42px 15px}section{margin:20px auto}.card{padding:17px}.quote{font-size:18px}}
 </style>
 </head>
 <body>
 <header>MUSLIM <span>MINDSET</span></header>
+
 <div class="hero">
 <p>REFLECT • LEARN • GROW IN DEEN</p>
 <h1 id="headline">Help us spread beneficial reminders.</h1>
 <p id="intro">A platform where faith meets reflection. Knowledge, reminders and inspiration for everyone.</p>
 <a class="btn" id="channelLink" href="https://whatsapp.com/channel/0029VamHOVdBPzjRWTlGmU0E" target="_blank" rel="noopener">Join Our WhatsApp Channel</a>
 </div>
+
 <section>
 <h2>Daily Reminder</h2>
-<div class="card"><p class="quote" id="dailyQuote">Let your heart find peace in remembering Allah.</p></div>
+<div class="card">
+<p class="quote" id="dailyQuote">Let your heart find peace in remembering Allah.</p>
+<small id="quoteStatus"></small>
+</div>
 </section>
+
 <section>
 <h2>About Muslim Mindset</h2>
 <div class="card">
@@ -44,6 +51,7 @@ footer{background:var(--deep);color:white;text-align:center;padding:30px}
 <p>Reflect • Learn • Grow in Deen.</p>
 </div>
 </section>
+
 <section>
 <h2>Support Our Mission</h2>
 <div class="card">
@@ -54,61 +62,82 @@ footer{background:var(--deep);color:white;text-align:center;padding:30px}
 <p id="copyMessage"></p>
 </div>
 </section>
+
+<section>
+<h2>Our Visitors</h2>
+<div class="card">
+<div class="counter" id="visitorCount">—</div>
+<p>Total visits</p>
+</div>
+</section>
+
 <footer>
 <strong>Muslim Mindset</strong>
 <p>Reflect • Learn • Grow in Deen</p>
 <p>May Allah reward every sincere supporter.</p>
 </footer>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-const firebaseConfig = {
- apiKey: "AIzaSyAWXEZE0aqk4JIPplOaL7Bd4-pIq8qfm7s",
- authDomain: "muslim-mindset-d637f.firebaseapp.com",
- databaseURL: "https://muslim-mindset-d637f-default-rtdb.firebaseio.com",
- projectId: "muslim-mindset-d637f",
- storageBucket: "muslim-mindset-d637f.firebasestorage.app",
- messagingSenderId: "417976084695",
- appId: "1:417976084695:web:4f88666917c4feba542892",
- measurementId: "G-00K71RJFCJ"
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {getFirestore,doc,onSnapshot,collection,addDoc,serverTimestamp,getCountFromServer} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyAWXEZE0aqk4JIPplOaL7Bd4-pIq8qfm7s",
+authDomain:"muslim-mindset-d637f.firebaseapp.com",
+databaseURL:"https://muslim-mindset-d637f-default-rtdb.firebaseio.com",
+projectId:"muslim-mindset-d637f",
+storageBucket:"muslim-mindset-d637f.firebasestorage.app",
+messagingSenderId:"417976084695",
+appId:"1:417976084695:web:4f88666917c4feba542892",
+measurementId:"G-00K71RJFCJ"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const settingsRef = doc(db, "siteSettings", "bPSRgnu3lZ3UCDI3IxNo");
+const db=getFirestore(initializeApp(firebaseConfig));
+const settingsRef=doc(db,"siteSettings","bPSRgnu3lZ3UCDI3IxNo");
 
-try {
- const snap = await getDoc(settingsRef);
- if (snap.exists()) {
-  const s = snap.data();
-  const put = (id, value) => {
-   if (typeof value === "string" && value.trim()) {
-    document.getElementById(id).textContent = value;
-   }
-  };
-  put("dailyQuote", s.dailyQuote);
-  put("headline", s.headline);
-  put("intro", s.intro);
-  put("wallet", s.wallet);
-  put("accountName", s.accountName);
-  put("accountNumber", s.accountNumber);
-  if (typeof s.channelLink === "string" && s.channelLink.trim()) {
-   document.getElementById("channelLink").href = s.channelLink;
-  }
- }
-} catch (error) {
- console.error("Could not load public settings:", error);
+const put=(id,value)=>{
+if(typeof value==="string"&&value.trim()){
+document.getElementById(id).textContent=value;
 }
+};
 
-document.getElementById("copyBtn").addEventListener("click", async () => {
- const number = document.getElementById("accountNumber").textContent;
- try {
-  await navigator.clipboard.writeText(number);
-  document.getElementById("copyMessage").textContent = "Account number copied!";
- } catch (error) {
-  document.getElementById("copyMessage").textContent = "Account number: " + number;
- }
+onSnapshot(settingsRef,snap=>{
+if(!snap.exists())return;
+const s=snap.data();
+put("dailyQuote",s.dailyQuote);
+put("headline",s.headline);
+put("intro",s.intro);
+put("wallet",s.wallet);
+put("accountName",s.accountName);
+put("accountNumber",s.accountNumber);
+if(typeof s.channelLink==="string"&&s.channelLink.trim()){
+document.getElementById("channelLink").href=s.channelLink;
+}
+document.getElementById("quoteStatus").textContent="Updated live";
+},err=>console.error("Settings error:",err));
+
+async function updateVisitors(){
+try{
+await addDoc(collection(db,"visitorVisits"),{
+createdAt:serverTimestamp()
+});
+const total=await getCountFromServer(collection(db,"visitorVisits"));
+document.getElementById("visitorCount").textContent=total.data().count.toLocaleString();
+}catch(e){
+document.getElementById("visitorCount").textContent="Unavailable";
+console.error("Visitor counter:",e);
+}
+}
+updateVisitors();
+
+document.getElementById("copyBtn").addEventListener("click",async()=>{
+const n=document.getElementById("accountNumber").textContent;
+try{
+await navigator.clipboard.writeText(n);
+document.getElementById("copyMessage").textContent="Account number copied!";
+}catch(e){
+document.getElementById("copyMessage").textContent="Account number: "+n;
+}
 });
 </script>
 </body>
