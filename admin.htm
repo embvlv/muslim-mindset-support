@@ -3,18 +3,28 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#051f20">
 <title>Muslim Mindset Admin</title>
 <style>
-body{font-family:Arial;background:#daf1de;color:#051f20;padding:20px}
-.box{max-width:600px;margin:25px auto;background:white;padding:22px;border-radius:15px}
-input,textarea{width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
-textarea{min-height:100px}
-button{background:#235347;color:white;padding:13px 20px;border:0;border-radius:8px}
+:root{--green:#235347;--deep:#051f20;--mint:#daf1de}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--mint);color:var(--deep);font-family:Arial,sans-serif}
+.box{max-width:760px;margin:18px auto;background:white;padding:22px;border-radius:15px;box-shadow:0 4px 18px #051f2012}
+h2{margin-top:0}
+label{display:block;font-weight:bold;margin-top:13px}
+input,textarea{width:100%;padding:13px;margin:7px 0 12px;border:1px solid #b9c9be;border-radius:8px;font:inherit}
+textarea{min-height:85px}
+button{background:var(--green);color:white;padding:13px 18px;border:0;border-radius:8px;font-weight:bold;cursor:pointer;margin:5px 5px 5px 0}
 .hidden{display:none}
+.muted{color:#52665b;font-size:14px}
+.record{border:1px solid #dce9df;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){body{padding:8px}.box{padding:16px;margin:10px auto}.grid{grid-template-columns:1fr}button{width:100%}}
 </style>
 </head>
 <body>
+
 <div class="box" id="login">
 <h2>Muslim Mindset Admin</h2>
 <p>Sign in with your Firebase admin account.</p>
@@ -24,8 +34,10 @@ button{background:#235347;color:white;padding:13px 20px;border:0;border-radius:8
 <p id="loginStatus"></p>
 </div>
 
-<div class="box hidden" id="dashboard">
-<h2>Admin Dashboard</h2>
+<div id="dashboard" class="hidden">
+
+<div class="box">
+<h2>Website Settings</h2>
 <label>Daily Quote</label>
 <textarea id="dailyQuote"></textarea>
 <label>WhatsApp Channel Link</label>
@@ -34,98 +46,208 @@ button{background:#235347;color:white;padding:13px 20px;border:0;border-radius:8
 <input id="headline">
 <label>Introduction</label>
 <textarea id="intro"></textarea>
+
+<div class="grid">
+<div>
 <label>Wallet</label>
 <input id="wallet">
+</div>
+<div>
 <label>Account Name</label>
 <input id="accountName">
+</div>
+</div>
+
 <label>Account Number</label>
-<input id="accountNumber">
-<button id="saveBtn">Save Changes</button>
+<input id="accountNumber" inputmode="numeric">
+<button id="saveBtn">Save Website Changes</button>
 <p id="status"></p>
+</div>
+
+<div class="box">
+<h2>Visitor Counter</h2>
+<p class="muted">Total recorded visits</p>
+<h1 id="visitorCount">Loading…</h1>
+<button id="refreshVisits">Refresh Count</button>
+</div>
+
+<div class="box">
+<h2>Record a Donation</h2>
+<p class="muted">Record donations after confirming payment.</p>
+
+<label>Donor Name (optional)</label>
+<input id="donorName" placeholder="Donor name">
+
+<div class="grid">
+<div>
+<label>Amount (₦)</label>
+<input id="donationAmount" type="number" min="1" step="0.01" placeholder="5000">
+</div>
+<div>
+<label>Date Received</label>
+<input id="donationDate" type="date">
+</div>
+</div>
+
+<label>Note (optional)</label>
+<textarea id="donationNote" placeholder="Optional note"></textarea>
+
+<button id="addDonationBtn">Save Donation Record</button>
+<p id="donationStatus"></p>
+</div>
+
+<div class="box">
+<h2>Donation Records</h2>
+<h3 id="donationTotal">Total recorded: ₦0</h3>
+<div id="donationList">Loading records…</div>
+</div>
+
+<div class="box">
 <button id="logoutBtn">Log out</button>
 </div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {
- getFirestore, doc, getDoc, setDoc
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-import {
- getAuth, signInWithEmailAndPassword, signOut
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+</div>
 
-const firebaseConfig = {
- apiKey: "AIzaSyAWXEZE0aqk4JIPplOaL7Bd4-pIq8qfm7s",
- authDomain: "muslim-mindset-d637f.firebaseapp.com",
- databaseURL: "https://muslim-mindset-d637f-default-rtdb.firebaseio.com",
- projectId: "muslim-mindset-d637f",
- storageBucket: "muslim-mindset-d637f.firebasestorage.app",
- messagingSenderId: "417976084695",
- appId: "1:417976084695:web:4f88666917c4feba542892",
- measurementId: "G-00K71RJFCJ"
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import{getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,orderBy,serverTimestamp,getCountFromServer}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyAWXEZE0aqk4JIPplOaL7Bd4-pIq8qfm7s",
+authDomain:"muslim-mindset-d637f.firebaseapp.com",
+databaseURL:"https://muslim-mindset-d637f-default-rtdb.firebaseio.com",
+projectId:"muslim-mindset-d637f",
+storageBucket:"muslim-mindset-d637f.firebasestorage.app",
+messagingSenderId:"417976084695",
+appId:"1:417976084695:web:4f88666917c4feba542892",
+measurementId:"G-00K71RJFCJ"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const auth = getAuth(app);
-const settingsRef = doc(db, "siteSettings", "bPSRgnu3lZ3UCDI3IxNo");
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+const auth=getAuth(app);
+const settingsRef=doc(db,"siteSettings","bPSRgnu3lZ3UCDI3IxNo");
 
-const fields = [
- "dailyQuote","channelLink","headline","intro",
- "wallet","accountName","accountNumber"
-];
+const fields=["dailyQuote","channelLink","headline","intro","wallet","accountName","accountNumber"];
+const $=id=>document.getElementById(id);
 
-document.getElementById("loginBtn").addEventListener("click", async () => {
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
- const message = document.getElementById("loginStatus");
- message.textContent = "Signing in...";
- try {
-  await signInWithEmailAndPassword(auth, email, password);
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-  await loadSettings();
- } catch(error) {
-  message.textContent = "Sign-in failed: " + error.message;
- }
+$("loginBtn").addEventListener("click",async()=>{
+$("loginStatus").textContent="Signing in…";
+try{
+await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+}catch(e){
+$("loginStatus").textContent="Sign-in failed: "+e.message;
+}
 });
 
-async function loadSettings() {
- try {
-  const snap = await getDoc(settingsRef);
-  if (snap.exists()) {
-   const data = snap.data();
-   fields.forEach(key => {
-    document.getElementById(key).value = data[key] || "";
-   });
-  }
- } catch(error) {
-  document.getElementById("status").textContent = error.message;
- }
+onAuthStateChanged(auth,async user=>{
+if(!user){
+$("login").classList.remove("hidden");
+$("dashboard").classList.add("hidden");
+return;
+}
+$("login").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+await loadSettings();
+await refreshVisits();
+await loadDonations();
+});
+
+async function loadSettings(){
+try{
+const snap=await getDoc(settingsRef);
+if(snap.exists()){
+const d=snap.data();
+fields.forEach(k=>$(k).value=d[k]||"");
+}
+}catch(e){
+$("status").textContent=e.message;
+}
 }
 
-document.getElementById("saveBtn").addEventListener("click", async () => {
- const status = document.getElementById("status");
- const data = {};
- fields.forEach(key => {
-  data[key] = document.getElementById(key).value.trim();
- });
- status.textContent = "Saving...";
- try {
-  await setDoc(settingsRef, data, {merge:true});
-  status.textContent = "Changes saved successfully!";
- } catch(error) {
-  status.textContent = "Save failed: " + error.message;
- }
+$("saveBtn").addEventListener("click",async()=>{
+const d={};
+fields.forEach(k=>d[k]=$(k).value.trim());
+$("status").textContent="Saving…";
+try{
+await setDoc(settingsRef,d,{merge:true});
+$("status").textContent="Website changes saved.";
+}catch(e){
+$("status").textContent="Save failed: "+e.message;
+}
 });
 
-document.getElementById("logoutBtn").addEventListener("click", async () => {
- await signOut(auth);
- document.getElementById("dashboard").classList.add("hidden");
- document.getElementById("login").classList.remove("hidden");
- document.getElementById("password").value = "";
+async function refreshVisits(){
+try{
+const n=await getCountFromServer(collection(db,"visitorVisits"));
+$("visitorCount").textContent=n.data().count.toLocaleString();
+}catch(e){
+$("visitorCount").textContent="Could not load: "+e.message;
+}
+}
+$("refreshVisits").addEventListener("click",refreshVisits);
+
+$("addDonationBtn").addEventListener("click",async()=>{
+const amount=Number($("donationAmount").value);
+if(!Number.isFinite(amount)||amount<=0){
+$("donationStatus").textContent="Enter a valid amount.";
+return;
+}
+const date=$("donationDate").value;
+if(!date){
+$("donationStatus").textContent="Choose the date received.";
+return;
+}
+$("donationStatus").textContent="Saving…";
+try{
+await addDoc(collection(db,"donations"),{
+donorName:$("donorName").value.trim(),
+amount,
+date,
+note:$("donationNote").value.trim(),
+createdAt:serverTimestamp()
 });
+$("donorName").value="";
+$("donationAmount").value="";
+$("donationDate").value="";
+$("donationNote").value="";
+$("donationStatus").textContent="Donation recorded.";
+await loadDonations();
+}catch(e){
+$("donationStatus").textContent="Could not save: "+e.message;
+}
+});
+
+async function loadDonations(){
+try{
+const snap=await getDocs(query(collection(db,"donations"),orderBy("createdAt","desc")));
+let total=0;
+$("donationList").replaceChildren();
+if(snap.empty){
+$("donationList").textContent="No donations recorded yet.";
+}
+snap.forEach(x=>{
+const d=x.data();
+total+=Number(d.amount)||0;
+const card=document.createElement("div");
+card.className="record";
+const heading=document.createElement("strong");
+heading.textContent="₦"+Number(d.amount||0).toLocaleString()+" — "+(d.donorName||"Anonymous");
+const meta=document.createElement("p");
+meta.textContent="Date: "+(d.date||"Not specified");
+const note=document.createElement("p");
+note.textContent=d.note||"";
+card.append(heading,meta,note);
+$("donationList").append(card);
+});
+$("donationTotal").textContent="Total recorded: ₦"+total.toLocaleString();
+}catch(e){
+$("donationList").textContent="Could not load records: "+e.message;
+}
+}
+
+$("logoutBtn").addEventListener("click",()=>signOut(auth));
 </script>
-</bod
-y>
+</body>
 </html>
