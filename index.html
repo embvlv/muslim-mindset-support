@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,205 +6,110 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#051f20">
 <title>Muslim Mindset | Reflect • Learn • Grow</title>
-
 <style>
-:root {
---green:#235347;
---deep:#051f20;
---mint:#daf1de;
---paper:#f7fbf8;
-}
+:root{--green:#235347;--deep:#051f20;--mint:#daf1de;--paper:#f7fbf8}
 *{box-sizing:border-box}
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:var(--paper);
-color:var(--deep);
-line-height:1.6;
-}
-header{
-background:var(--deep);
-color:white;
-padding:20px;
-text-align:center;
-font-weight:bold;
-font-size:20px;
-}
+body{margin:0;font-family:Arial,sans-serif;background:var(--paper);color:var(--deep);line-height:1.6}
+header{background:var(--deep);color:white;padding:20px;text-align:center;font-weight:bold;font-size:20px}
 header span{color:var(--mint)}
-.hero{
-text-align:center;
-padding:65px 20px;
-background:var(--mint);
-}
+.hero{text-align:center;padding:65px 20px;background:var(--mint)}
 .hero h1{font-size:35px}
 .hero p{max-width:600px;margin:auto}
-.btn{
-display:inline-block;
-background:var(--green);
-color:white;
-padding:13px 22px;
-border-radius:30px;
-text-decoration:none;
-margin-top:20px;
-font-weight:bold;
-}
-section{
-max-width:750px;
-margin:35px auto;
-padding:25px;
-text-align:center;
-}
-.card{
-background:white;
-padding:25px;
-border-radius:15px;
-border:1px solid #dce9df;
-}
-.quote{
-font-size:20px;
-font-style:italic;
-color:var(--green);
-}
-.details{
-padding:12px;
-border-bottom:1px solid #eee;
-}
-button{
-background:var(--mint);
-border:0;
-padding:12px 18px;
-border-radius:8px;
-font-weight:bold;
-}
-footer{
-background:var(--deep);
-color:white;
-text-align:center;
-padding:30px;
-}
-@media(max-width:600px){
-.hero h1{font-size:27px}
-}
+.btn{display:inline-block;background:var(--green);color:white;padding:13px 22px;border-radius:30px;text-decoration:none;margin-top:20px;font-weight:bold}
+section{max-width:750px;margin:35px auto;padding:25px;text-align:center}
+.card{background:white;padding:25px;border-radius:15px;border:1px solid #dce9df}
+.quote{font-size:20px;font-style:italic;color:var(--green)}
+.details{padding:12px;border-bottom:1px solid #eee}
+button{background:var(--mint);border:0;padding:12px 18px;border-radius:8px;font-weight:bold}
+footer{background:var(--deep);color:white;text-align:center;padding:30px}
+@media(max-width:600px){.hero h1{font-size:27px}}
 </style>
 </head>
-
 <body>
-
-<header>
-MUSLIM <span>MINDSET</span>
-</header>
-
+<header>MUSLIM <span>MINDSET</span></header>
 <div class="hero">
 <p>REFLECT • LEARN • GROW IN DEEN</p>
 <h1 id="headline">Help us spread beneficial reminders.</h1>
-<p id="intro">
-A platform where faith meets reflection.
-Knowledge, reminders and inspiration for everyone.
-</p>
-
-<a class="btn" id="channelLink"
-href="https://whatsapp.com/channel/0029VamHOVdBPzjRWTlGmU0E"
-target="_blank" rel="noopener">
-Join Our WhatsApp Channel
-</a>
+<p id="intro">A platform where faith meets reflection. Knowledge, reminders and inspiration for everyone.</p>
+<a class="btn" id="channelLink" href="https://whatsapp.com/channel/0029VamHOVdBPzjRWTlGmU0E" target="_blank" rel="noopener">Join Our WhatsApp Channel</a>
 </div>
-
 <section>
 <h2>Daily Reminder</h2>
-<div class="card">
-<p class="quote" id="dailyQuote">
-Let your heart find peace in remembering Allah.
-</p>
-</div>
+<div class="card"><p class="quote" id="dailyQuote">Let your heart find peace in remembering Allah.</p></div>
 </section>
-
 <section>
 <h2>About Muslim Mindset</h2>
 <div class="card">
-<p>
-Muslim Mindset is a platform for faith, reflection,
-Islamic knowledge and inspiration.
-</p>
+<p>Muslim Mindset is a platform for faith, reflection, Islamic knowledge and inspiration.</p>
 <p>Reflect • Learn • Grow in Deen.</p>
 </div>
 </section>
-
 <section>
 <h2>Support Our Mission</h2>
 <div class="card">
-
-<div class="details">
-<strong>Bank / Wallet:</strong> <span id="wallet">OPay</span>
-</div>
-
-<div class="details">
-<strong>Account Name:</strong>
-<span id="accountName">MUSA MURTALA BALA</span>
-</div>
-
-<div class="details">
-<strong>Account Number:</strong>
-<span id="accountNumber">6462345455</span>
-</div>
-
-<button onclick="copyAccount()">Copy Account Number</button>
+<div class="details"><strong>Bank / Wallet:</strong> <span id="wallet">OPay</span></div>
+<div class="details"><strong>Account Name:</strong> <span id="accountName">MUSA MURTALA BALA</span></div>
+<div class="details"><strong>Account Number:</strong> <span id="accountNumber">6462345455</span></div>
+<button id="copyBtn">Copy Account Number</button>
 <p id="copyMessage"></p>
-
 </div>
 </section>
-
 <footer>
 <strong>Muslim Mindset</strong>
 <p>Reflect • Learn • Grow in Deen</p>
 <p>May Allah reward every sincere supporter.</p>
 </footer>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-<script>
-const KEY = 'mm_support_settings_v1';
-
-const defaults = {
-dailyQuote:'Let your heart find peace in remembering Allah.',
-channelLink:'https://whatsapp.com/channel/0029VamHOVdBPzjRWTlGmU0E',
-headline:'Help us spread beneficial reminders.',
-intro:'A platform where faith meets reflection. Knowledge, reminders and inspiration for everyone.',
-wallet:'OPay',
-accountName:'MUSA MURTALA BALA',
-accountNumber:'6462345455'
+const firebaseConfig = {
+ apiKey: "AIzaSyAWXEZE0aqk4JIPplOaL7Bd4-pIq8qfm7s",
+ authDomain: "muslim-mindset-d637f.firebaseapp.com",
+ databaseURL: "https://muslim-mindset-d637f-default-rtdb.firebaseio.com",
+ projectId: "muslim-mindset-d637f",
+ storageBucket: "muslim-mindset-d637f.firebasestorage.app",
+ messagingSenderId: "417976084695",
+ appId: "1:417976084695:web:4f88666917c4feba542892",
+ measurementId: "G-00K71RJFCJ"
 };
 
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const settingsRef = doc(db, "siteSettings", "bPSRgnu3lZ3UCDI3IxNo");
+
 try {
-const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-const settings = {...defaults,...saved};
-
-document.getElementById('dailyQuote').textContent =
-settings.dailyQuote || defaults.dailyQuote;
-
-document.getElementById('channelLink').href =
-settings.channelLink || defaults.channelLink;
-
-document.getElementById('headline').textContent = settings.headline;
-document.getElementById('intro').textContent = settings.intro;
-document.getElementById('wallet').textContent = settings.wallet;
-document.getElementById('accountName').textContent = settings.accountName;
-document.getElementById('accountNumber').textContent = settings.accountNumber;
-
-} catch(error) {
-console.log('Settings could not be loaded.');
+ const snap = await getDoc(settingsRef);
+ if (snap.exists()) {
+  const s = snap.data();
+  const put = (id, value) => {
+   if (typeof value === "string" && value.trim()) {
+    document.getElementById(id).textContent = value;
+   }
+  };
+  put("dailyQuote", s.dailyQuote);
+  put("headline", s.headline);
+  put("intro", s.intro);
+  put("wallet", s.wallet);
+  put("accountName", s.accountName);
+  put("accountNumber", s.accountNumber);
+  if (typeof s.channelLink === "string" && s.channelLink.trim()) {
+   document.getElementById("channelLink").href = s.channelLink;
+  }
+ }
+} catch (error) {
+ console.error("Could not load public settings:", error);
 }
 
-function copyAccount(){
-const number = document.getElementById('accountNumber').textContent;
-if(navigator.clipboard && window.isSecureContext){
-navigator.clipboard.writeText(number).then(()=>{
-document.getElementById('copyMessage').textContent='Account number copied!';
-}).catch(()=>{
-document.getElementById('copyMessage').textContent='Account number: '+number;
+document.getElementById("copyBtn").addEventListener("click", async () => {
+ const number = document.getElementById("accountNumber").textContent;
+ try {
+  await navigator.clipboard.writeText(number);
+  document.getElementById("copyMessage").textContent = "Account number copied!";
+ } catch (error) {
+  document.getElementById("copyMessage").textContent = "Account number: " + number;
+ }
 });
-}else{
-document.getElementById('copyMessage').textContent='Account number: '+number;
-}
-}
 </script>
-
 </body>
 </html>
