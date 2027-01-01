@@ -1,25 +1,100 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#051f20"><title>Muslim Mindset | Admin</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muslim Mindset Admin</title>
 <style>
-:root{--green:#235347;--deep:#051f20;--mint:#daf1de;--paper:#f7fbf8;--muted:#607268;--line:#dce9df}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--deep);font:15px/1.5 Arial,sans-serif}.top{background:var(--deep);color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:.5px}.brand span{color:var(--mint)}main{max-width:850px;margin:34px auto;padding:0 18px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:24px;margin:18px 0;box-shadow:0 8px 25px #051f200b}h1{font-size:1.7rem;margin:0 0 5px}h2{font-size:1.15rem;margin:0 0 16px}.muted{color:var(--muted)}label{display:block;font-weight:700;margin:13px 0 6px}input,textarea{width:100%;padding:12px;border:1px solid #cbdacf;border-radius:10px;font:inherit;color:var(--deep);background:white}textarea{min-height:90px;resize:vertical}.btn{border:0;border-radius:10px;padding:12px 17px;background:var(--green);color:white;font-weight:700;cursor:pointer;margin:14px 8px 0 0}.btn.alt{background:var(--mint);color:var(--deep)}.danger{background:#8b3030}.hidden{display:none}.status{margin-top:12px;color:var(--green);font-weight:700}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.small{font-size:.88rem}.logout{background:transparent;border:1px solid #b7d0bd;color:white;border-radius:9px;padding:8px 12px;cursor:pointer}@media(max-width:600px){.grid{grid-template-columns:1fr}.panel{padding:18px}}
-</style></head><body>
-<header class="top"><div class="brand">MUSLIM <span>MINDSET</span> · ADMIN</div><button id="logout" class="logout hidden" onclick="logout()">Log out</button></header>
-<main>
-<section id="login" class="panel"><h1>Admin access</h1><p class="muted">Set a password the first time you open this dashboard, then use it to sign in on this browser.</p><label for="password" id="passlabel">Create admin password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password"><button class="btn" onclick="enter()" id="enterbtn">Set password & continue</button><p class="status" id="loginstatus" aria-live="polite"></p><p class="small muted">Important: this standalone version stores its password and settings in this browser only. It is not secure enough for a live public website or shared admin access. Use a server-backed login before handling sensitive information.</p></section>
-<section id="dashboard" class="hidden"><div class="panel"><h1>Dashboard</h1><p class="muted">Manage the information displayed on your support page.</p><div class="grid"><div><label for="accountName">Account name</label><input id="accountName"></div><div><label for="accountNumber">Account number</label><input id="accountNumber" inputmode="numeric"></div></div><label for="wallet">Bank / Wallet</label><input id="wallet"><label for="headline">Main headline</label><input id="headline"><label for="intro">Introduction</label><textarea id="intro"></textarea><label for="tagline">Tagline</label><input id="tagline"><button class="btn" onclick="saveSettings()">Save changes</button><button class="btn alt" onclick="resetSettings()">Reset to original</button><p class="status" id="savestatus" aria-live="polite"></p></div>
-<div class="panel"><h2>Fundraising records</h2><p class="muted">Donations cannot be detected automatically from an OPay account. Check your wallet and keep records separately. Do not enter donors’ private financial details here.</p></div>
-<div class="panel"><h2>Change admin password</h2><label for="newpass">New password</label><input id="newpass" type="password" autocomplete="new-password"><button class="btn" onclick="changePassword()">Update password</button><p class="status" id="passstatus" aria-live="polite"></p></div>
-</section>
-</main>
+body{font-family:Arial;background:#f7fbf8;color:#051f20;padding:20px}
+.box{max-width:650px;margin:25px auto;background:white;padding:22px;border-radius:15px}
+input,textarea{width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
+textarea{min-height:100px}
+button{background:#235347;color:white;padding:13px 20px;border:0;border-radius:8px}
+h1,h2{color:#235347}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="box" id="login">
+<h1>Muslim Mindset Admin</h1>
+<p>Enter your admin password.</p>
+<input id="password" type="password" placeholder="Admin password">
+<button onclick="enter()">Sign in</button>
+<p id="error"></p>
+</div>
+
+<div class="box hidden" id="dashboard">
+<h1>Admin Dashboard</h1>
+
+<h2>Daily Quote</h2>
+<textarea id="dailyQuote" placeholder="Write your daily quote"></textarea>
+
+<h2>WhatsApp Channel Link</h2>
+<input id="channelLink" type="url">
+
+<h2>Website Details</h2>
+<input id="headline" placeholder="Headline">
+<textarea id="intro" placeholder="Introduction"></textarea>
+<input id="tagline" placeholder="Tagline">
+
+<h2>Donation Details</h2>
+<input id="wallet" placeholder="Bank or wallet">
+<input id="accountName" placeholder="Account name">
+<input id="accountNumber" placeholder="Account number">
+
+<button onclick="saveSettings()">Save All Changes</button>
+<p id="status"></p>
+<button onclick="logout()">Log out</button>
+</div>
+
 <script>
-const KEY='mm_support_settings_v1', PASS='mm_admin_password_v1';
-const defaults={accountName:'MUSA MURTALA BALA',accountNumber:'6462345455',wallet:'OPay',headline:'Help us keep sharing reminders that matter.',intro:'Muslim Mindset is a platform for faith, reflection, knowledge and inspiration. Your support helps us continue creating and sharing beneficial content with our community.',tagline:'Reflect • Learn • Grow in Deen'};
-const $=id=>document.getElementById(id);function getSettings(){try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return defaults}}
-function enter(){const p=$('password').value;if(!p){$('loginstatus').textContent='Please enter a password.';return}const saved=localStorage.getItem(PASS);if(!saved){if(p.length<8){$('loginstatus').textContent='Use at least 8 characters.';return}localStorage.setItem(PASS,p);showDashboard()}else if(p===saved){showDashboard()}else{$('loginstatus').textContent='Incorrect password.'}}
-function showDashboard(){$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');const s=getSettings();Object.keys(defaults).forEach(k=>$(k).value=s[k])}
-function logout(){$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');$('logout').classList.add('hidden');$('password').value='';$('loginstatus').textContent='You have been logged out.'}
-function saveSettings(){const s={};Object.keys(defaults).forEach(k=>s[k]=$(k).value.trim());if(!s.accountName||!s.accountNumber||!s.wallet){$('savestatus').textContent='Please complete the account details.';return}localStorage.setItem(KEY,JSON.stringify(s));$('savestatus').textContent='Saved on this browser. Refresh the support page to see changes.'}
-function resetSettings(){localStorage.removeItem(KEY);const s=getSettings();Object.keys(defaults).forEach(k=>$(k).value=s[k]);$('savestatus').textContent='Original details restored.'}
-function changePassword(){const p=$('newpass').value;if(p.length<8){$('passstatus').textContent='Use at least 8 characters.';return}localStorage.setItem(PASS,p);$('newpass').value='';$('passstatus').textContent='Password updated on this browser.'}
-if(localStorage.getItem(PASS)){$('passlabel').textContent='Admin password';$('enterbtn').textContent='Sign in'}
-</script></body></html>
+const PASS='mm_admin_password_v1';
+const KEY='mm_support_settings_v1';
+
+const defaults={
+dailyQuote:'',
+channelLink:'https://whatsapp.com/channel/0029VamHOVdBPzjRWTlGmU0E',
+headline:'Help us keep sharing reminders that matter.',
+intro:'Muslim Mindset is a platform for faith, reflection, knowledge and inspiration.',
+tagline:'Reflect • Learn • Grow in Deen',
+wallet:'OPay',
+accountName:'MUSA MURTALA BALA',
+accountNumber:'6462345455'
+};
+
+function enter(){
+const saved=localStorage.getItem(PASS);
+const entered=document.getElementById('password').value;
+if(saved && entered===saved){
+document.getElementById('login').classList.add('hidden');
+document.getElementById('dashboard').classList.remove('hidden');
+loadSettings();
+}else{
+document.getElementById('error').textContent='Incorrect password. Use the password you created earlier.';
+}
+}
+
+function loadSettings(){
+let s={...defaults};
+try{s={...s,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+Object.keys(defaults).forEach(k=>{
+document.getElementById(k).value=s[k]||'';
+});
+}
+
+function saveSettings(){
+let s={};
+Object.keys(defaults).forEach(k=>{
+s[k]=document.getElementById(k).value.trim();
+});
+localStorage.setItem(KEY,JSON.stringify(s));
+document.getElementById('status').textContent='Changes saved on this browser.';
+}
+
+function logout(){
+document.getElementById('dashboard').classList.add('hidden');
+document.getElementById('login').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
